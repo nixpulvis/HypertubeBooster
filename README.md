@@ -38,3 +38,7 @@ All models, sounds and UI images are loaded from the game by path. If an update 
 ## For other mods
 
 `GetExitSpeed(EntrySpeed, EnteredThrough)` returns the speed after the regulator in cm/s, taking power into account. `EnteredThrough` is the connection where the player comes in. You can look the function up by name, without a dependency on this mod.
+
+## License
+
+The code is under the [MIT](LICENSE) license. The game assets it uses belong to Coffee Stain Studios and are not included here.
