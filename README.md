@@ -29,6 +29,8 @@ Set up the modding environment from [docs.ficsit.app](https://docs.ficsit.app), 
 2. Generate the project files and compile the Development Editor target.
 3. Package the mod with Alpakit in the editor.
 
+The [tests](Test/README.md) run without Unreal or the game.
+
 Don't rename `AHypertubeRegulator`, its `Settings` property, or the properties in `HypertubeRegulatorSettings.h`. Save games contain these names.
 
 All models, sounds and UI images are loaded from the game by path. If an update moves one, look for `LogHypertubeRegulator` errors in the log.
