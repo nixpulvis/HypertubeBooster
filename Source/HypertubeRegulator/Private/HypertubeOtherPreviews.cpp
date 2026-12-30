@@ -79,6 +79,7 @@ void FHypertubeOtherPreviews::InstallHooks()
 		if (Entrance != nullptr && End != nullptr && Cast<AHypertubeRegulator>(End->GetOwner()) != nullptr)
 		{
 			HypertubeJoin::Connect(Entrance->mConnection0, End);
+			AHypertubeRegulator::SelectDefaultSettingsInRow(End);
 		}
 	});
 #endif

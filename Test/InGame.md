@@ -77,10 +77,11 @@ Now use an entrance without a tube. Build a regulator on it, then a tube from th
 
 - The tube connects to the entrance.
 
-Last, build an entrance on the free end of a regulator. Ride in both directions.
+Last, build an entrance on the free end of a new regulator. Open the regulator's window, then ride in both directions. Do it again with a regulator whose settings you changed first.
 
 - The entrance touches the regulator without a gap and without overlapping it.
 - If the regulator has no power line, its power connector disappears.
+- The new regulator has the entrance defaults from step 3. The one you changed keeps your settings.
 
 ### 9. Build a row
 

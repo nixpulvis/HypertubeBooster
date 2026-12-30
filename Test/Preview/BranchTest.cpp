@@ -386,8 +386,10 @@ int main()
 		FEnd e;
 		e.Owner = &start;
 		start.mConnection0 = &e;
+		FRegulator::DefaultsEnd = nullptr;
 		After_ConfigureComponents(&h, &start);
 		Check("  connects only to a regulator", (e.Other == &w.R.End0) == (kind != 2));
+		Check("  sets the defaults only on a regulator, once connected", (FRegulator::DefaultsEnd == &w.R.End0) == (kind != 2));
 		e.Other = w.R.End0.Other = nullptr;
 	}
 	printf("%s\n", Failures ? "FAILED" : "ALL PASSED");

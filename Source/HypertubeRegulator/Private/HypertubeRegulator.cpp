@@ -574,10 +574,24 @@ TOptional<EHypertubeRegulatorDirection> AHypertubeRegulator::GetEnteringDirectio
 void AHypertubeRegulator::SelectDefaultSettings()
 {
 	const TOptional<EHypertubeRegulatorDirection> Entering = GetEnteringDirection();
-	// Keep settings that were already copied onto the regulator.
+	// Keep settings that the player chose or copied onto the regulator.
 	if (Entering.IsSet() && Settings == FHypertubeRegulatorSettings())
 	{
-		Settings = FHypertubeRegulatorSettings::MakeEntranceDefault(Entering.GetValue());
+		SetSettings(FHypertubeRegulatorSettings::MakeEntranceDefault(Entering.GetValue()));
+	}
+}
+
+void AHypertubeRegulator::SelectDefaultSettingsInRow(UFGPipeConnectionComponentBase* End)
+{
+	for (int32 Step = 0; Step < MaxRowLength && End != nullptr; ++Step)
+	{
+		AHypertubeRegulator* Regulator = Cast<AHypertubeRegulator>(End->GetOwner());
+		if (Regulator == nullptr)
+		{
+			break;
+		}
+		Regulator->SelectDefaultSettings();
+		End = (Regulator->mConnection0 == End ? Regulator->mConnection1 : Regulator->mConnection0)->GetConnection();
 	}
 }
 

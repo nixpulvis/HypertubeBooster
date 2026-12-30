@@ -709,6 +709,39 @@ static void TestEntranceDefault()
 					 : "entrance: boost on the way in, brake on the way out",
 			ok);
 	}
+	for (bool reversed : {false, true})
+	{
+		// A row of three regulators, then an entrance at its start. The player already changed the last one.
+		FRegulator r[3];
+		FEnd *in[3], *out[3];
+		for (int i = 0; i < 3; ++i)
+		{
+			const bool t = reversed != (i == 1);
+			in[i] = t ? &r[i].End1 : &r[i].End0;
+			out[i] = t ? &r[i].End0 : &r[i].End1;
+			if (i > 0)
+			{
+				out[i - 1]->SetConnection(in[i]);
+			}
+			r[i].SelectDefaultSettings();
+		}
+		const FSettings mine = BothDirections(MakeRule(EMode::Exactly, 90, 2)).GetSanitized();
+		r[2].SetSettings(mine);
+		bool ok = r[0].GetSettings() == FSettings() && r[1].GetSettings() == FSettings();
+		AFGPipeHyperStart e;
+		FEnd ec;
+		ec.Owner = &e;
+		ec.SetConnection(in[0]);
+		FRegulator::SelectDefaultSettingsInRow(in[0]);
+		for (int i = 0; i < 2; ++i)
+		{
+			ok = ok && Boosts(r[i], *in[i]) && Brakes(r[i], *out[i]) && !r[i].GetSettings().bSameInBothDirections;
+		}
+		Check((std::string("entrance built on a row: sets the entrance defaults, but keeps changed settings")
+				  + (reversed ? ", reversed" : ""))
+				  .c_str(),
+			ok && r[2].GetSettings() == mine);
+	}
 	{
 		FRegulator alone;
 		alone.SelectDefaultSettings();

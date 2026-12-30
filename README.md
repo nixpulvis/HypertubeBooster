@@ -17,7 +17,7 @@ Interact with the regulator to choose a mode:
 | Exactly | Everyone leaves at the set speed. | 20 to 600 km/h |
 | Multiply | Multiplies your speed. Values below 1 slow you down. | 0.1 to 10 |
 
-New regulators multiply your speed by 2. On an entrance, they do this on the way in and slow you to 20 km/h on the way out.
+New regulators multiply your speed by 2. On an entrance, they do this on the way in and slow you to 20 km/h on the way out. If you build the entrance later, regulators you haven't changed switch to this too.
 
 Select "Per Direction" to configure each direction separately. If a pasted configuration is the wrong way around, use "Swap Directions".
 

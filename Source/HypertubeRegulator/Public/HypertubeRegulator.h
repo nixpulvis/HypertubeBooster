@@ -67,8 +67,14 @@ public:
 	/** Returns the direction that leads away from the entrance. Unset if there is no entrance, or one at each end. */
 	TOptional<EHypertubeRegulatorDirection> GetEnteringDirection() const;
 
-	/** Sets the defaults for a new regulator, which are different on an entrance. The build gun calls this on the server. */
+	/**
+	 * Sets the defaults, which are different on an entrance. Does nothing if the player changed the settings. The build gun calls this on
+	 * the server.
+	 */
 	void SelectDefaultSettings();
+
+	/** Does the same for a whole row of touching regulators, after an entrance is built at this end of it. */
+	static void SelectDefaultSettingsInRow(UFGPipeConnectionComponentBase* End);
 
 	/** Changes the settings from any machine, through the server if necessary. */
 	void RequestSettings(AFGPlayerController* Player, const FHypertubeRegulatorSettings& NewSettings);

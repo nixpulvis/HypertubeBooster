@@ -77,6 +77,11 @@ struct AHypertubeRegulator : AFGBuildablePipeHyperAttachment
 
 	void SelectDefaultSettings() { bDefaultAfterConnections = End0.Other && End1.Other; }
 
+	/** The end from the last call, or null if it wasn't connected yet. */
+	static inline FEnd* DefaultsEnd = nullptr;
+
+	static void SelectDefaultSettingsInRow(FEnd* e) { DefaultsEnd = e->Other ? e : nullptr; }
+
 	static float GetModelDepth(int, const FEnd*) { return 30.6f; }
 
 	static float GetModelDepth(const FBuildClass*, const FEnd*) { return 65; }
