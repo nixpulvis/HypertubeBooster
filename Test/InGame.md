@@ -77,6 +77,11 @@ Now use an entrance without a tube. Build a regulator on it, then a tube from th
 
 - The tube connects to the entrance.
 
+Last, build an entrance on the free end of a regulator. Ride in both directions.
+
+- The entrance touches the regulator without a gap and without overlapping it.
+- If the regulator has no power line, its power connector disappears.
+
 ### 9. Build a row
 
 Build four regulators in a row on a powered entrance, without power lines.

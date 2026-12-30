@@ -1,4 +1,4 @@
-// Tests junction and branch previews next to a regulator. FBranch imitates the game's branch.
+// Tests junction, branch and entrance previews next to a regulator. FBranch imitates the game's branch.
 #include "HypertubeOtherPreviews.h"
 #include "HypertubeRegulatorHologram.h"
 #include "HypertubeJoin.h"
@@ -356,6 +356,39 @@ int main()
 		After_GetIgnoredClearanceActors(&h, ignored);
 		Check(
 			"the preview of a regulator does not change here", Near(at, h.Placement.L) && h.Problems.size() == 1 && ignored.Items.empty());
+	}
+	for (int kind : {0, 1, 2})
+	{
+		// An entrance on the free end of a regulator, a support there, and an entrance on another building.
+		FWorldSetup w;
+		AFGPipeHyperStart other;
+		if (kind == 2)
+		{
+			w.R.End0.Owner = &other;
+		}
+		AFGPipePartHologram h;
+		h.BuildClass.bEntrance = kind != 1;
+		h.Snap.RelativeTransform = {{}, {100, 0, 106}};
+		h.mSnappedConnectionComponent = &w.R.End0;
+		// The game puts the two ends in the same place.
+		h.SetActorLocation(w.R.End0.Location - FVector{100, 0, 106});
+		for (int k = 0; k < 3; ++k)
+		{
+			After_TrySnapToActor(true, &h, {});
+		}
+		const bool bMoves = kind == 0;
+		Check(kind == 0		? "entrance on a regulator: touches it"
+				: kind == 1 ? "support on a regulator: the game decides"
+							: "entrance on another building: the game decides",
+			Near(h.Snap.Location, w.R.End0.Location + FVector{bMoves ? -65. : 0., 0, 0}));
+
+		AFGPipeHyperStart start;
+		FEnd e;
+		e.Owner = &start;
+		start.mConnection0 = &e;
+		After_ConfigureComponents(&h, &start);
+		Check("  connects only to a regulator", (e.Other == &w.R.End0) == (kind != 2));
+		e.Other = w.R.End0.Other = nullptr;
 	}
 	printf("%s\n", Failures ? "FAILED" : "ALL PASSED");
 	return Failures;

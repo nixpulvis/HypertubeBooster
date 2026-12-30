@@ -2,10 +2,12 @@
 
 #include "Buildables/FGBuildablePipeHyper.h"
 #include "Buildables/FGBuildablePipeHyperAttachment.h"
+#include "Buildables/FGPipeHyperStart.h"
 #include "Engine/HitResult.h"
 #include "FGConstructDisqualifier.h"
 #include "FGPipeConnectionComponent.h"
 #include "Hologram/FGPipeHyperAttachmentHologram.h"
+#include "Hologram/FGPipePartHologram.h"
 #include "HypertubeRegulator.h"
 #include "HypertubeRegulatorHologram.h"
 #include "HypertubeJoin.h"
@@ -58,6 +60,26 @@ void FHypertubeOtherPreviews::InstallHooks()
 		// The regulator's end is free now, so the game connects it.
 		Scope(Preview, NewBuildable);
 		HypertubeJoin::ConnectFarEnd(Building, RegulatorEnd, FarEnd);
+	});
+	// Entrances have a different preview class.
+	SUBSCRIBE_UOBJECT_METHOD_AFTER(AFGPipePartHologram, TrySnapToActor,
+		[](const bool& bSnapped, AFGPipePartHologram* Preview, const FHitResult& Hit)
+	{
+		if (bSnapped)
+		{
+			MoveEntranceOutOfRegulator(Preview);
+		}
+	});
+	SUBSCRIBE_UOBJECT_METHOD_AFTER(AFGPipePartHologram, ConfigureComponents,
+		[](const AFGPipePartHologram* Preview, AFGBuildable* NewBuildable)
+	{
+		// In case the game only connects ends that touch.
+		const AFGPipeHyperStart* Entrance = Cast<AFGPipeHyperStart>(NewBuildable);
+		UFGPipeConnectionComponentBase* End = Preview->mSnappedConnectionComponent;
+		if (Entrance != nullptr && End != nullptr && Cast<AHypertubeRegulator>(End->GetOwner()) != nullptr)
+		{
+			HypertubeJoin::Connect(Entrance->mConnection0, End);
+		}
 	});
 #endif
 }
@@ -191,6 +213,20 @@ void FHypertubeOtherPreviews::MoveOutOfRegulator(AFGPipeAttachmentHologram* Prev
 	}
 	// The game connects the ends even though they don't touch, and the regulator then extends its tube to meet the other end.
 	const UFGPipeConnectionComponentBase* End = Preview->mPipeConnectionComponents[Preview->mSnapConnectionIndex];
+	const float Depth = AHypertubeRegulator::GetModelDepth(Preview->GetBuildClass(), End);
+	const FVector Location = RegulatorEnd->GetConnectorLocation() + RegulatorEnd->GetConnectorNormal() * Depth;
+	Preview->SetActorLocation(Preview->GetActorLocation() + Location - End->GetConnectorLocation());
+}
+
+void FHypertubeOtherPreviews::MoveEntranceOutOfRegulator(AFGPipePartHologram* Preview)
+{
+	const UFGPipeConnectionComponentBase* RegulatorEnd = Preview->mSnappedConnectionComponent;
+	const UFGPipeConnectionComponentBase* End = Preview->GetSnapConnection();
+	if (RegulatorEnd == nullptr || End == nullptr || Cast<AHypertubeRegulator>(RegulatorEnd->GetOwner()) == nullptr
+		|| !Preview->GetBuildClass()->IsChildOf<AFGPipeHyperStart>())
+	{
+		return;
+	}
 	const float Depth = AHypertubeRegulator::GetModelDepth(Preview->GetBuildClass(), End);
 	const FVector Location = RegulatorEnd->GetConnectorLocation() + RegulatorEnd->GetConnectorNormal() * Depth;
 	Preview->SetActorLocation(Preview->GetActorLocation() + Location - End->GetConnectorLocation());

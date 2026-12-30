@@ -5,11 +5,12 @@
 class AFGBuildable;
 class AFGPipeAttachmentHologram;
 class AFGPipeHyperAttachmentHologram;
+class AFGPipePartHologram;
 class UFGPipeConnectionComponentBase;
 struct FHitResult;
 
 /**
- * Fixes the build gun previews of junctions and branches next to a regulator.
+ * Fixes the build gun previews of junctions, branches and entrances next to a regulator.
  *
  * Their connections are inside their models, so the game would place them partly inside the regulator. The game also keeps 1 m of tube at
  * each end when it splits a tube, so a branch can't touch a regulator, and sometimes ends up with no connections at all.
@@ -47,6 +48,9 @@ private:
 
 	/** If the preview is on a regulator, moves it out until the models touch. */
 	static void MoveOutOfRegulator(AFGPipeAttachmentHologram* Preview);
+
+	/** If this is the preview of an entrance on a regulator, moves it out until the models touch. */
+	static void MoveEntranceOutOfRegulator(AFGPipePartHologram* Preview);
 
 	/** Replaces the game's rule that a preview can't be on an end that has a tube. */
 	static void CheckCut(AFGPipeHyperAttachmentHologram* Preview);

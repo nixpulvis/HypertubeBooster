@@ -43,6 +43,17 @@ struct FHitResult
 };
 struct AFGPipeHyperAttachmentHologram;
 
+struct FBuildClass
+{
+	bool bEntrance = false;
+
+	template <class T>
+	bool IsChildOf() const
+	{
+		return bEntrance && std::is_same_v<T, AFGPipeHyperStart>;
+	}
+};
+
 struct AHypertubeRegulator : AFGBuildablePipeHyperAttachment
 {
 	static constexpr float Length = 300;
@@ -67,6 +78,8 @@ struct AHypertubeRegulator : AFGBuildablePipeHyperAttachment
 	void SelectDefaultSettings() { bDefaultAfterConnections = End0.Other && End1.Other; }
 
 	static float GetModelDepth(int, const FEnd*) { return 30.6f; }
+
+	static float GetModelDepth(const FBuildClass*, const FEnd*) { return 65; }
 
 	static float GetBuildLength(const FEnd* c) { return c && dynamic_cast<AFGPipeHyperStart*>(c->GetOwner()) ? 365 : 300; }
 
@@ -134,6 +147,7 @@ struct AFGFactoryHologram
 #define AFGPipeAttachmentHologram AFGPipeHyperAttachmentHologram
 // Fakes for SML's hooks.
 struct AFGPipeHyperAttachmentHologram;
+struct AFGPipePartHologram;
 using FPreview = AFGPipeHyperAttachmentHologram;
 
 template <class R, class... A>
@@ -150,8 +164,33 @@ struct TScope
 	}
 };
 
+/** Hooks with the same name on different classes. Each lambda goes to the function that can take it. */
+template <class... F>
+struct THooks : F...
+{
+	using F::operator()...;
+
+	template <class L>
+	void operator=(L Lambda)
+	{
+		(Set<F>(Lambda), ...);
+	}
+
+	template <class T, class L>
+	void Set(L& Lambda)
+	{
+		if constexpr (std::is_constructible_v<T, L>)
+		{
+			static_cast<T&>(*this) = Lambda;
+		}
+	}
+};
+
 inline std::function<void(TScope<bool, FPreview*, const FHitResult&>&, FPreview*, const FHitResult&)> Before_TrySnapToActor;
-inline std::function<void(const bool&, FPreview*, const FHitResult&)> After_TrySnapToActor;
+inline THooks<std::function<void(const bool&, FPreview*, const FHitResult&)>,
+	std::function<void(const bool&, AFGPipePartHologram*, const FHitResult&)>>
+	After_TrySnapToActor;
+inline std::function<void(const AFGPipePartHologram*, AFGBuildable*)> After_ConfigureComponents;
 inline std::function<void(const FPreview*, TSet<AActor*>&)> After_GetIgnoredClearanceActors;
 inline std::function<void(FPreview*)> After_CheckValidPlacement;
 inline std::function<void(TScope<int, const FPreview*, AFGBuildable*>&, const FPreview*, AFGBuildable*)> Before_ConfigureComponents;
@@ -245,4 +284,27 @@ struct AFGPipeHyperAttachmentHologram : AFGFactoryHologram
 	}
 
 	virtual void CheckValidPlacement() override { ++ParentChecks; }
+};
+
+/** The preview of entrances and tube supports. */
+struct AFGPipePartHologram : AFGFactoryHologram
+{
+	FBuildClass BuildClass;
+	FTransform Placement;
+	FPreviewEnd Snap;
+	FEnd* mSnappedConnectionComponent = nullptr;
+
+	AFGPipePartHologram() { Snap.Actor = &Placement; }
+
+	const FBuildClass* GetBuildClass() const { return &BuildClass; }
+
+	FEnd* GetSnapConnection() const { return const_cast<FPreviewEnd*>(&Snap); }
+
+	FVector GetActorLocation() const { return Placement.L; }
+
+	void SetActorLocation(FVector l)
+	{
+		Placement.L = l;
+		Snap.Location = Snap.GetComponentTransform().L;
+	}
 };

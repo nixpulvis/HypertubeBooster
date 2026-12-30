@@ -567,6 +567,7 @@ T* FindFProperty(UClass*, const char*)
 
 struct AFGPipeHyperStart : AFGBuildable
 {
+	UFGPipeConnectionComponentBase* mConnection0 = nullptr;
 };
 
 struct AFGBuildablePipeHyperAttachment : AFGBuildable
